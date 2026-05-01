@@ -1,0 +1,323 @@
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+.quotes-page {
+  --paper: #f7f0e4;
+  --paper-deep: #eadcc7;
+  --ink: #1f1f22;
+  --muted: #64594d;
+  --accent: #b55233;
+  --accent-deep: #7f3117;
+  --forest: #27443a;
+  --line: rgba(31, 31, 34, 0.12);
+  --card-shadow: 0 32px 90px rgba(71, 43, 26, 0.16);
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top left, rgba(240, 180, 124, 0.35), transparent 30%),
+    radial-gradient(circle at 80% 20%, rgba(39, 68, 58, 0.18), transparent 24%),
+    linear-gradient(135deg, #f5ecde 0%, #f7f0e4 45%, #efe2cb 100%);
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+}
+
+.quotes-page__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+  pointer-events: none;
+}
+
+.quotes-page__glow {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(8px);
+  pointer-events: none;
+  animation: drift 14s ease-in-out infinite;
+}
+
+.quotes-page__glow--one {
+  width: 22rem;
+  height: 22rem;
+  top: -8rem;
+  right: -4rem;
+  background: rgba(181, 82, 51, 0.18);
+}
+
+.quotes-page__glow--two {
+  width: 28rem;
+  height: 28rem;
+  left: -10rem;
+  bottom: -10rem;
+  background: rgba(39, 68, 58, 0.16);
+  animation-delay: 2s;
+}
+
+.quotes-layout {
+  position: relative;
+  z-index: 1;
+  width: min(880px, calc(100% - 48px));
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  padding: 48px 0;
+}
+
+.quotes-topline {
+  width: 100%;
+  text-align: center;
+  animation: rise-in 0.8s ease both;
+}
+
+.quote-card__label,
+.quote-card__count {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.quotes-topline__title {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.quotes-topline__subtitle {
+  margin: 10px 0 0;
+  color: rgba(31, 31, 34, 0.62);
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.quote-card {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 251, 245, 0.82);
+  border: 1px solid rgba(31, 31, 34, 0.08);
+  border-radius: 32px;
+  padding: 34px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(12px);
+  animation: rise-in 0.95s ease 0.1s both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.quote-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(181, 82, 51, 0.08), transparent 35%),
+    linear-gradient(320deg, rgba(39, 68, 58, 0.08), transparent 45%);
+  pointer-events: none;
+}
+
+.quote-card::after {
+  content: "\201C";
+  position: absolute;
+  top: 1.2rem;
+  right: 1.75rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(6rem, 11vw, 8rem);
+  line-height: 1;
+  color: rgba(181, 82, 51, 0.16);
+}
+
+.quote-card.is-loading {
+  border-color: rgba(181, 82, 51, 0.32);
+  box-shadow: 0 26px 70px rgba(181, 82, 51, 0.18);
+}
+
+.quote-card.just-updated {
+  transform: translateY(-2px);
+}
+
+.quote-card__header,
+.quote-card__body,
+.quote-card__footer {
+  position: relative;
+  z-index: 1;
+}
+
+.quote-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.quote-card__label {
+  color: var(--forest);
+}
+
+.quote-card__count {
+  color: rgba(31, 31, 34, 0.55);
+}
+
+.quote-text {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(2rem, 3vw, 3.3rem);
+  line-height: 1.15;
+  margin: 0;
+  color: var(--ink);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.quote-author {
+  margin: 28px 0 0;
+  color: var(--accent-deep);
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.quote-card.is-swapping .quote-text,
+.quote-card.is-swapping .quote-author {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.quote-card__footer {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.quote-caption,
+.quote-feedback {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.quote-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.quote-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.quote-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.quote-button--primary {
+  background: linear-gradient(135deg, var(--accent) 0%, #cf7b4a 100%);
+  color: #fffaf4;
+  box-shadow: 0 16px 32px rgba(181, 82, 51, 0.24);
+}
+
+.quote-button--primary:hover:not(:disabled) {
+  box-shadow: 0 22px 38px rgba(181, 82, 51, 0.3);
+}
+
+.quote-button--secondary {
+  background: rgba(255, 255, 255, 0.64);
+  color: var(--forest);
+  border: 1px solid rgba(39, 68, 58, 0.16);
+}
+
+.quote-feedback {
+  min-height: 1.7em;
+  margin: 16px 0 0;
+  font-size: 0.92rem;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+@media (max-width: 1100px) {
+  .quotes-layout {
+    padding: 40px 0 56px;
+  }
+}
+
+@media (max-width: 840px) {
+  .quotes-layout {
+    width: min(100% - 28px, 880px);
+  }
+
+  .quote-card {
+    padding: 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  .quotes-layout {
+    width: min(100% - 20px, 880px);
+    padding: 24px 0 40px;
+  }
+
+  .quotes-topline__subtitle {
+    font-size: 0.88rem;
+  }
+
+  .quote-actions {
+    flex-direction: column;
+  }
+
+  .quote-button {
+    width: 100%;
+    justify-content: center;
+  }
+}

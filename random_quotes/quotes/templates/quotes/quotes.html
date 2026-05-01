@@ -1,32 +1,139 @@
-{% extends 'quotes/base.html' %}
+{% extends "quotes/base.html" %}
 {% load static %}
-{% block title %}Home{% endblock title %}
-{% block content%}
-	<div id="top"></div>
-	<!-- Start Header Area -->
-	<header class="default-header">
-		<div class="sticky-header">
-			<div class="container">
-				<div class="header-content">
-						<a href="#top" class="text-center"><h1 class="text-center">"QUOTE OF THE DAY"</h1></a>
-				</div>
-			</div>
-		</div>
-	</header>
-	<!-- End Header Area -->
-	<!-- Start Quote Area -->
-	<section class="banner-area relative">
-		<div class="overlay overlay-bg"></div>
-		<div class="container">
-			<div class="row fullscreen justify-content-center align-items-center">
-				<div class="col-lg-8">
-					<div class="banner-content text-center">
-						<h1 class="text-uppercase text-white">{{quote.quote_text}}</h1>
-						<p class="text-uppercase text-white">- {{quote.quote_by}}</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-	<!-- End Quote Area -->
-{% endblock content%}
+
+{% block title %}Quotes{% endblock title %}
+
+{% block head_css_page %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'frontend/css/quotes-page.css' %}">
+{% endblock head_css_page %}
+
+{% block content %}
+    <div class="quotes-page">
+        <div class="quotes-page__glow quotes-page__glow--one"></div>
+        <div class="quotes-page__glow quotes-page__glow--two"></div>
+        <div class="quotes-page__grain"></div>
+
+        <main class="quotes-layout">
+            <header class="quotes-topline">
+                <h1 class="quotes-topline__title">Random Quotes Archive</h1>
+                <p class="quotes-topline__subtitle">Words with a little more weight.</p>
+            </header>
+
+            <article class="quote-card" id="quote-card">
+                <div class="quote-card__header">
+                    <span class="quote-card__label">Featured Quote</span>
+                    <span class="quote-card__count">{{ quote_count }} loaded</span>
+                </div>
+
+                <div class="quote-card__body">
+                    {% if quote %}
+                        <blockquote class="quote-text" id="quote-text">{{ quote.quote_text }}</blockquote>
+                        <p class="quote-author" id="quote-author">{{ quote.quote_by }}</p>
+                    {% else %}
+                        <blockquote class="quote-text" id="quote-text">
+                            Add quotes with the management command and your collection will appear here.
+                        </blockquote>
+                        <p class="quote-author" id="quote-author">Random Quotes</p>
+                    {% endif %}
+                </div>
+
+                <div class="quote-card__footer">
+                    <p class="quote-caption">Stored locally, served instantly, refreshed on demand.</p>
+
+                    <div class="quote-actions">
+                        <button class="quote-button quote-button--secondary" id="copy-btn" {% if not quote %}disabled{% endif %}>
+                            Copy Quote
+                        </button>
+                        <button class="quote-button quote-button--primary" id="next-btn" {% if not quote %}disabled{% endif %}>
+                            Another Quote
+                            <span aria-hidden="true">+</span>
+                        </button>
+                    </div>
+
+                    <p class="quote-feedback" id="quote-feedback" aria-live="polite"></p>
+                </div>
+            </article>
+        </main>
+    </div>
+{% endblock content %}
+
+{% block footer_javascript_page %}
+    <script>
+        const nextButton = document.getElementById('next-btn');
+        const copyButton = document.getElementById('copy-btn');
+        const quoteCard = document.getElementById('quote-card');
+        const quoteText = document.getElementById('quote-text');
+        const quoteAuthor = document.getElementById('quote-author');
+        const quoteFeedback = document.getElementById('quote-feedback');
+
+        function setFeedback(message) {
+            quoteFeedback.textContent = message;
+        }
+
+        async function loadNextQuote() {
+            if (!nextButton || nextButton.disabled) {
+                return;
+            }
+
+            nextButton.disabled = true;
+            copyButton.disabled = true;
+            quoteCard.classList.add('is-loading');
+            setFeedback('Finding another quote...');
+
+            try {
+                const response = await fetch('{% url "random_quote_json" %}');
+                if (!response.ok) {
+                    throw new Error('Request failed');
+                }
+
+                const data = await response.json();
+
+                quoteCard.classList.add('is-swapping');
+                await new Promise((resolve) => setTimeout(resolve, 220));
+
+                quoteText.textContent = data.quote_text;
+                quoteAuthor.textContent = data.quote_by;
+
+                quoteCard.classList.remove('is-swapping');
+                quoteCard.classList.add('just-updated');
+                setFeedback('Fresh quote loaded.');
+
+                window.setTimeout(() => {
+                    quoteCard.classList.remove('just-updated');
+                }, 500);
+            } catch (error) {
+                setFeedback('Could not load a new quote right now.');
+            } finally {
+                quoteCard.classList.remove('is-loading');
+                nextButton.disabled = false;
+                copyButton.disabled = false;
+            }
+        }
+
+        async function copyQuote() {
+            if (!copyButton || copyButton.disabled) {
+                return;
+            }
+
+            const text = '"' + quoteText.textContent.trim() + '" - ' + quoteAuthor.textContent.trim();
+
+            try {
+                await navigator.clipboard.writeText(text);
+                setFeedback('Quote copied to clipboard.');
+            } catch (error) {
+                setFeedback('Clipboard access was blocked.');
+            }
+        }
+
+        if (nextButton) {
+            nextButton.addEventListener('click', loadNextQuote);
+        }
+
+        if (copyButton) {
+            copyButton.addEventListener('click', copyQuote);
+        }
+    </script>
+{% endblock footer_javascript_page %}
